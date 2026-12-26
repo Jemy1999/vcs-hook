@@ -84,6 +84,7 @@ LDFLAGS=(
   -framework AVFoundation
   -framework CoreMedia
   -framework CoreVideo
+  -framework CoreGraphics
   -framework QuartzCore
   -framework ImageIO
   -framework CoreServices

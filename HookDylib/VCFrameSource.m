@@ -60,6 +60,7 @@ static const OSType kVCVPFormat = kCVPixelFormatType_32BGRA;
 
 - (void)dealloc {
     [self invalidate];
+    [super dealloc];
 }
 
 #pragma mark - 公共入口
@@ -104,7 +105,6 @@ static const OSType kVCVPFormat = kCVPixelFormatType_32BGRA;
     CGSize size = CGSizeMake(720, 1280);
     CMTime pts = CMTimeMakeWithSeconds(CACurrentMediaTime(), 600);
     CMTime dur = CMTimeMake(1, 30);
-    CMVideoFormatDescriptionRef origFormat = NULL;
 
     if (original) {
         CMVideoFormatDescriptionRef fmt = CMSampleBufferGetFormatDescription(original);
@@ -113,7 +113,6 @@ static const OSType kVCVPFormat = kCVPixelFormatType_32BGRA;
             if (dim.width > 0 && dim.height > 0) {
                 size = CGSizeMake(dim.width, dim.height);
             }
-            origFormat = fmt; // 仅借用，不持有
         }
         CMTime oPTS = CMSampleBufferGetPresentationTimeStamp(original);
         if (CMTIME_IS_VALID(oPTS)) pts = oPTS;
