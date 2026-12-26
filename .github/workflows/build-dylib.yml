@@ -1,0 +1,57 @@
+name: Build libvcshook.dylib
+
+# 产物：libvcshook.dylib（arm64 + arm64e，已伪签名）
+# 用于 TrollStore 环境下注入微信 / 钉钉（见 HookDylib/README-Hook.md）
+#
+# 触发方式：
+#   1) 推代码到 main/master 自动编译
+#   2) 仓库 Actions 页面手动点 "Run workflow"
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'HookDylib/**'
+      - '.github/workflows/build-dylib.yml'
+  workflow_dispatch:
+
+jobs:
+  build-dylib:
+    name: Build HookDylib (macOS + iOS SDK)
+    runs-on: macos-15
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build dylib
+        working-directory: HookDylib
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Verify dylib
+        run: |
+          set -e
+          DYLIB=HookDylib/build/libvcshook.dylib
+          test -f "$DYLIB"
+          lipo -info "$DYLIB"
+          otool -L "$DYLIB"
+          # 必须能看到 Hook 类符号，否则视为构建失败
+          nm -gU "$DYLIB" | grep -qi "VCHook"
+          ls -lh "$DYLIB"
+
+      - name: Upload dylib artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: libvcshook-dylib
+          path: HookDylib/build/libvcshook.dylib
+          if-no-files-found: error
+          retention-days: 30
