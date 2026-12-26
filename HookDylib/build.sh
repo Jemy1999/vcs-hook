@@ -146,7 +146,7 @@ echo ""
 echo "--- 依赖库 ---"
 xcrun otool -L "${OUT_DYLIB}"
 echo ""
-echo "--- 入口符号（应能看到 _OBJC_CLASS_$_VCHook 相关）---"
+echo '--- 入口符号（应能看到 _OBJC_CLASS_$_VCHook 相关）---'
 xcrun nm -gU "${OUT_DYLIB}" 2>/dev/null | grep -i "VCHook" | head -5 || true
 echo ""
 echo "下一步: 参考 README-Hook.md 注入微信 / 钉钉的砸壳 IPA。"
